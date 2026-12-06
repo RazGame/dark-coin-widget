@@ -24,9 +24,6 @@
     <color name="md_theme_outlineVariant">#CAC4D0</color>
     <color name="md_theme_background">#FEF7FF</color>
     <color name="md_theme_onBackground">#1D1B20</color>
-    <color name="md_theme_error">#BA1A1A</color>
-    <color name="md_theme_onError">#FFFFFF</color>
-    <color name="md_theme_success">#2E7D32</color>
 
     <!-- Semantic Widget Color Tokens (Light Fallback) -->
     <color name="widget_background">@color/md_theme_surfaceContainer</color>
@@ -37,7 +34,6 @@
     <color name="widget_text_secondary">@color/md_theme_onSurfaceVariant</color>
     <color name="widget_text_tertiary">@color/md_theme_outline</color>
     <color name="widget_accent">@color/md_theme_primary</color>
-    <color name="widget_stroke">@color/md_theme_outlineVariant</color>
     <color name="widget_icon_tint">@color/md_theme_onSurfaceVariant</color>
     <color name="widget_coin_tint">@color/md_theme_onSurface</color>
     <color name="brand_logo_color">#1D1B20</color>

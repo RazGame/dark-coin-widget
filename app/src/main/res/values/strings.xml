@@ -17,9 +17,17 @@
     <string name="pin_widget_btn">Добавить виджет на рабочий стол</string>
     <string name="test_scan_btn">Сканировать</string>
     <string name="auth_success">Успешный вход! Данные обновлены.</string>
-    <string name="scan_success">+%d Dark Coins зачислено!</string>
-    <string name="scan_error_already_used">Этот QR-код уже был активирован ранее.</string>
-    <string name="scan_error_limit">Превышен лимит активаций. Попробуйте позже.</string>
-    <string name="scan_error_generic">Ошибка активации: %s</string>
-    <string name="scan_cancelled">Сканирование отменено</string>
+    <string name="default_user_name">Пользователь</string>
+    <string name="balance_placeholder">—</string>
+    <string name="balance_zero">0</string>
+    <string name="status_connected">Аккаунт подключен</string>
+    <string name="status_synced_short">Синхронизировано</string>
+    <string name="status_synced_at">Синхронизировано: %1$s</string>
+    <string name="status_syncing_plain">Синхронизация</string>
+    <string name="status_syncing">Синхронизация…</string>
+    <string name="widget_tap_to_scan">Нажми для быстрого сканирования</string>
+    <string name="widget_login_short">Вход</string>
+    <string name="scanner_activating">Активация QR-кода…</string>
+    <string name="about_widget_title">О виджете</string>
+    <string name="about_widget_body">Добавьте виджет Dark Coin на домашний экран вашего Android устройства. Виджет адаптивный (поддерживает компактные, горизонтальные и расширенные размеры), следует динамической системной теме Material You и запускает моментальное сканирование пачек!</string>
 </resources>

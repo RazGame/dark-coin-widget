@@ -20,6 +20,7 @@ import kotlin.concurrent.thread
 class ScannerOperation(app: Application) : AndroidViewModel(app) {
     data class Outcome(val message: String?, val success: Boolean = false)
     val outcome = MutableLiveData<Outcome>()
+    val isSubmitting = MutableLiveData(false)
     var started = false
         private set
     private val main = Handler(Looper.getMainLooper())
@@ -53,8 +54,6 @@ class ScannerOperation(app: Application) : AndroidViewModel(app) {
                         complete(Outcome("QR-код пуст или содержит недопустимые данные"))
                     } else if (!AuthManager.isCurrent(session)) {
                         complete(Outcome("Сессия изменилась. Повторите сканирование"))
-                    } else if (session.uuid.isNullOrBlank()) {
-                        complete(Outcome("Профиль неполон. Обновите данные аккаунта"))
                     } else {
                         submit(session, code)
                     }
@@ -66,8 +65,9 @@ class ScannerOperation(app: Application) : AndroidViewModel(app) {
 
     private fun submit(session: AuthManager.Session, code: String) {
         val app = getApplication<Application>()
+        isSubmitting.value = true
         thread(name = "dark-coin-qr") {
-            val result = runCatching { DarkCoinApi.submitQrCode(session.token, session.uuid!!, code) }
+            val result = runCatching { DarkCoinApi.submitQrCode(session.token, session.uuid ?: "", code) }
             main.post {
                 if (!AuthManager.isCurrent(session)) {
                     complete(Outcome("Сессия изменилась"))
@@ -103,12 +103,22 @@ class ScannerOperation(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun complete(value: Outcome) {
+    private fun releaseScanLock() {
         if (ownsScan) {
             ownsScan = false
             active.set(false)
         }
+    }
+
+    private fun complete(value: Outcome) {
+        isSubmitting.value = false
+        releaseScanLock()
         outcome.value = value
+    }
+
+    override fun onCleared() {
+        releaseScanLock()
+        super.onCleared()
     }
 
     companion object {

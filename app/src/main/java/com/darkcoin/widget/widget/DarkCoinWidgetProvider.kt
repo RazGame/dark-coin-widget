@@ -115,7 +115,7 @@ class DarkCoinWidgetProvider : AppWidgetProvider() {
         private fun buildTallViews(context: Context, isRefreshing: Boolean, availableWidth: Int): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_dark_coin_tall)
             views.setViewVisibility(R.id.widget_scan_label_tall,
-                if (availableWidth < 220 * context.resources.configuration.fontScale) View.GONE else View.VISIBLE)
+                if (availableWidth < 145 * context.resources.configuration.fontScale) View.GONE else View.VISIBLE)
             val isLoggedIn = AuthManager.isLoggedIn
             val syncStatus = when {
                 !isLoggedIn -> "Требуется авторизация"
@@ -178,15 +178,12 @@ class DarkCoinWidgetProvider : AppWidgetProvider() {
                         views.setTextViewText(R.id.widget_last_sync_4x2, ProfileRepository.lastError)
                     } else if (AuthManager.lastSyncTimestamp > 0) {
                         val age = System.currentTimeMillis() - AuthManager.lastSyncTimestamp
-                        val timeFormat = if (age > 24 * 3600 * 1000L) {
-                            SimpleDateFormat("dd.MM", Locale.getDefault())
+                        val syncText = if (age > 24 * 3600 * 1000L) {
+                            "Обновлено " + SimpleDateFormat("dd.MM", Locale.getDefault()).format(Date(AuthManager.lastSyncTimestamp))
                         } else {
-                            SimpleDateFormat("HH:mm", Locale.getDefault())
+                            "Обновлено в " + SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(AuthManager.lastSyncTimestamp))
                         }
-                        views.setTextViewText(
-                            R.id.widget_last_sync_4x2,
-                            "Обновлено в " + timeFormat.format(Date(AuthManager.lastSyncTimestamp))
-                        )
+                        views.setTextViewText(R.id.widget_last_sync_4x2, syncText)
                     } else {
                         views.setTextViewText(R.id.widget_last_sync_4x2, "Нажми для быстрого сканирования")
                     }
@@ -246,16 +243,21 @@ class DarkCoinWidgetProvider : AppWidgetProvider() {
 
         private fun build2x2Views(context: Context): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_dark_coin_2x2)
+            val fontScale = context.resources.configuration.fontScale
+            views.setViewVisibility(R.id.widget_coins_label_2x2,
+                if (fontScale > 1.3f) View.GONE else View.VISIBLE)
             views.setViewVisibility(R.id.widget_scan_label_2x2,
-                if (context.resources.configuration.fontScale > 1.5f) View.GONE else View.VISIBLE)
+                if (fontScale > 1.5f) View.GONE else View.VISIBLE)
             val isLoggedIn = AuthManager.isLoggedIn
 
             if (isLoggedIn) {
                 val balanceStr = String.format(Locale.getDefault(), "%,d", AuthManager.balance).replace(',', ' ')
                 views.setTextViewText(R.id.widget_balance_2x2, balanceStr)
+                views.setTextViewText(R.id.widget_coins_label_2x2, context.getString(R.string.coins_unit))
                 setupIntents(context, views, R.id.widget_root_2x2, R.id.widget_btn_scan_2x2, null, isLoggedIn)
             } else {
                 views.setTextViewText(R.id.widget_balance_2x2, "—")
+                views.setTextViewText(R.id.widget_coins_label_2x2, context.getString(R.string.widget_login_short))
                 setupIntents(context, views, R.id.widget_root_2x2, R.id.widget_btn_scan_2x2, null, isLoggedIn)
             }
 

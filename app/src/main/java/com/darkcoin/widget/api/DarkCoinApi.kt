@@ -85,7 +85,7 @@ object DarkCoinApi {
         .url("$BASE_URL$path")
         .header("X-Auth-Token", token)
         .header("Accept", "application/json")
-        .header("User-Agent", "DarkCoinWidget/1.2.9 (Android)")
+        .header("User-Agent", "DarkCoinWidget/1.0.1 (Android)")
 
     internal fun execute(http: OkHttpClient, request: Request): JSONObject {
         http.newCall(request).execute().use { response ->

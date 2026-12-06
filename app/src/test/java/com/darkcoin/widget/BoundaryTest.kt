@@ -61,5 +61,10 @@ class BoundaryTest {
         assertEquals(WidgetLayoutSelector.Layout.TALL, WidgetLayoutSelector.select(400, 450))
         assertEquals(WidgetLayoutSelector.Layout.TALL, WidgetLayoutSelector.select(160, 300))
         assertEquals(WidgetLayoutSelector.Layout.COMPACT, WidgetLayoutSelector.select(160, 300, 2f))
+        // Pixel launcher typical 4x1, 4x2, and 2x2 cell dp sizes (including moderate font scaling).
+        assertEquals(WidgetLayoutSelector.Layout.STRIP, WidgetLayoutSelector.select(320, 60))
+        assertEquals(WidgetLayoutSelector.Layout.DASHBOARD, WidgetLayoutSelector.select(320, 175))
+        assertEquals(WidgetLayoutSelector.Layout.COMPACT, WidgetLayoutSelector.select(140, 125))
+        assertEquals(WidgetLayoutSelector.Layout.DASHBOARD, WidgetLayoutSelector.select(360, 220, 1.3f))
     }
 }

@@ -13,6 +13,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -31,6 +32,7 @@ class LoginActivity : AppCompatActivity() {
     private var capturing = false
     private var resumed = false
     private var loginGeneration = 0L
+    private var lastFailedToken: String? = null
     private val poll = object : Runnable {
         override fun run() {
             if (!resumed || capturing) return
@@ -42,7 +44,9 @@ class LoginActivity : AppCompatActivity() {
                 ) { result ->
                     if (!resumed || capturing || !LoginUrlPolicy.isTrusted(webView.url)) return@evaluateJavascript
                     val token = runCatching { JSONTokener(result).nextValue() as? String }.getOrNull()
-                    if (token != null && token.length in 6..8192 && token.none { it <= ' ' || it >= '\u007f' }) {
+                    if (token != null && token != lastFailedToken &&
+                        token.length in 6..8192 && token.none { it <= ' ' || it >= '\u007f' }
+                    ) {
                         captureToken(token)
                     }
                 }
@@ -67,8 +71,29 @@ class LoginActivity : AppCompatActivity() {
             isAppearanceLightNavigationBars = !night
         }
         binding.toolbar.setNavigationOnClickListener { finish() }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (binding.webView.canGoBack()) {
+                    binding.webView.goBack()
+                } else {
+                    finish()
+                }
+            }
+        })
         setupWebView()
-        binding.webView.loadUrl("https://darkside-world.com/")
+        if (savedInstanceState != null) {
+            binding.webView.restoreState(savedInstanceState)
+            if (binding.webView.url.isNullOrBlank()) {
+                binding.webView.loadUrl("https://darkside-world.com/")
+            }
+        } else {
+            binding.webView.loadUrl("https://darkside-world.com/")
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        binding.webView.saveState(outState)
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -93,15 +118,17 @@ class LoginActivity : AppCompatActivity() {
             }
         }
         binding.webView.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest): Boolean =
-                !LoginUrlPolicy.isTrusted(request.url.toString())
-
-            @Deprecated("Used by old WebView implementations")
-            override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean =
-                !LoginUrlPolicy.isTrusted(url)
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest): Boolean {
+                // Restrict top-level navigation to the trusted origin while allowing captcha/widget iframes.
+                return request.isForMainFrame && !LoginUrlPolicy.isTrusted(request.url.toString())
+            }
 
             override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
                 if (!LoginUrlPolicy.isTrusted(url)) view?.stopLoading()
+            }
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                lastFailedToken = null
             }
         }
         // Default SSL handling rejects certificate errors. Never override it with proceed().
@@ -121,11 +148,20 @@ class LoginActivity : AppCompatActivity() {
                             ProfileRepository.sessionChanged(applicationContext)
                             Toast.makeText(this, R.string.auth_success, Toast.LENGTH_SHORT).show()
                         }
+                        finish()
                     },
-                    onFailure = { Toast.makeText(this, ProfileRepository.userMessage(it), Toast.LENGTH_LONG).show() }
+                    onFailure = { error ->
+                        // Keep LoginActivity open on transient network/server failures so the user can retry.
+                        capturing = false
+                        lastFailedToken = token
+                        binding.progressBar.visibility = if (binding.webView.progress < 100) View.VISIBLE else View.GONE
+                        Toast.makeText(this, ProfileRepository.userMessage(error), Toast.LENGTH_LONG).show()
+                        if (resumed) {
+                            mainHandler.removeCallbacks(poll)
+                            mainHandler.postDelayed(poll, 1000)
+                        }
+                    }
                 )
-                // A failed profile check never creates a fictitious logged-in session.
-                finish()
             }
         }
     }

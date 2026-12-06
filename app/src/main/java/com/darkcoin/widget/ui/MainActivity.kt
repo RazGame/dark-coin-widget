@@ -61,7 +61,9 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         updateUiState()
-        if (AuthManager.isLoggedIn) {
+        val stale = AuthManager.lastSyncTimestamp == 0L ||
+            System.currentTimeMillis() - AuthManager.lastSyncTimestamp > 30_000L
+        if (AuthManager.isLoggedIn && (stale || ProfileRepository.lastError != null)) {
             refreshProfile()
         }
     }
@@ -106,12 +108,12 @@ class MainActivity : AppCompatActivity() {
             binding.tvBalance.text = formattedBalance
 
             if (ProfileRepository.isRefreshing) {
-                binding.tvLastSync.text = "Синхронизация…"
+                binding.tvLastSync.text = getString(R.string.status_syncing)
             } else if (ProfileRepository.lastError != null) {
                 binding.tvLastSync.text = ProfileRepository.lastError
             } else if (AuthManager.lastSyncTimestamp > 0) {
                 val timeFormat = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault())
-                binding.tvLastSync.text = "Синхронизировано: " + timeFormat.format(Date(AuthManager.lastSyncTimestamp))
+                binding.tvLastSync.text = getString(R.string.status_synced_at, timeFormat.format(Date(AuthManager.lastSyncTimestamp)))
             } else {
                 binding.tvLastSync.text = "Готово к работе"
             }

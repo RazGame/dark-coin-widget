@@ -46,7 +46,8 @@
         <activity
             android:name=".scanner.ScannerDelegateActivity"
             android:exported="false"
-            android:screenOrientation="portrait" />
+            android:theme="@style/Theme.DarkCoin.Translucent"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density|fontScale" />
 
         <!-- Material 3 Expressive Adaptive App Widget -->
         <receiver
